@@ -1,45 +1,80 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { Text, View, StatusBar } from 'react-native';
+import NativeBattery from './specs/NativeBattery';
+import { NativeEventEmitter } from 'react-native';
+import { useState, useEffect } from 'react';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+export default function App() {
+  const [battery, setBattery] = useState(0);
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  useEffect(() => {
+    setBattery(NativeBattery.getBattery());
+    const emiter = new NativeEventEmitter(NativeBattery);
+    const sub = emiter.addListener('batteryChanged', (l)=>{setBattery(l)})
+    return ()=>sub.remove()
+  }, []);
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        backgroundColor: 'white',
+      }}>
+        <StatusBar backgroundColor={'blue'} />
+        <Text 
+          style={{
+            fontWeight:'700',
+            fontSize:24,
+            paddingTop:20
+          }}>
+              {NativeBattery.getDeviceName()}
+          </Text>
+      <View style={{ flexDirection: 'row',flex:1 ,alignItems: 'center' }}>
+        <View
+          style={{
+            width: '70%',
+            height: 150,
+            backgroundColor: 'blue',
+            borderRadius: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+            overflow: 'hidden', // Ensures the dark blue fill respects the border radius
+          }}>
+          {/* Dark blue filling block */}
+          <View 
+            style={{
+              position: 'absolute',
+              margin:10,
+              borderRadius: 20,
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: `${battery}%`, // Dynamic increase based on battery state
+              backgroundColor: 'darkblue',
+            }} 
+          />
+          <Text
+            style={{
+              fontSize: 72,
+              color: '#fff',
+              fontWeight: '900',
+              paddingLeft:25
+            }}>
+            {battery}%
+          </Text>
+        </View>
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+        <View
+          style={{
+            width: '10%',
+            height: 80,
+            backgroundColor: 'blue',
+            borderTopRightRadius: 15,
+            borderBottomRightRadius: 15,
+          }}
+        />
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
