@@ -6,6 +6,13 @@ import { useState, useEffect } from 'react';
 export default function App() {
   const [battery, setBattery] = useState(0);
 
+  (console as any).time("JSI Trace: getDeviceName");
+  const deviceName = NativeBattery.getDeviceName();
+  (console as any).timeEnd("JSI Trace: getDeviceName");
+  // console.time("JSI Trace: getDeviceName");
+  
+  // console.log(2)
+
   useEffect(() => {
     setBattery(NativeBattery.getBattery());
     const emiter = new NativeEventEmitter(NativeBattery);
@@ -28,7 +35,7 @@ export default function App() {
             fontSize:24,
             paddingTop:20
           }}>
-              {NativeBattery.getDeviceName()}
+              {deviceName}
           </Text>
       <View style={{ flexDirection: 'row',flex:1 ,alignItems: 'center' }}>
         <View
